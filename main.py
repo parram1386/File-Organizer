@@ -1,4 +1,5 @@
 from pathlib import Path
+import shutil
 # ==========================
 # Check for Downloads Folder
 # ==========================
@@ -30,9 +31,12 @@ def extract_dir():
                     selected_category = category
                     break
             print("\nCategory:", selected_category, x.name)
-            make_dir(selected_category)
+            file_name = x.name
+            destination_dir = make_dir(selected_category)
+            move_file(x, destination_dir, file_name)
+
         else:
-            print("Not a File!")
+            print("Not a File!!")
 
 
 # ==========================
@@ -43,6 +47,37 @@ def make_dir(category):
     destination_dir = Path(p / category)
     Path.mkdir(destination_dir, exist_ok=True)
     return destination_dir
+
+
+# ==========================
+# Move file & check for same named files
+# ==========================
+
+def move_file(x, destination_dir, file_name):
+    try:
+        if not (destination_dir / file_name).exists():
+            shutil.move(x, destination_dir)
+            print(file_name)
+
+        else:
+            i = 1
+            file_name_alt = f"{x.stem}_{i}{x.suffix}"
+            destination_file = destination_dir / file_name_alt
+
+            while destination_file.exists():
+                i += 1
+                file_name_alt = f"{x.stem}_{i}{x.suffix}"
+                destination_file = destination_dir / file_name_alt
+
+            shutil.move(x, destination_file)
+            print(f"Renamed: {file_name} -> {file_name_alt}")
+
+    except PermissionError as e:
+        print(e)
+    except shutil.Error as e:
+        print(e)
+    except OSError as e:
+        print(e)
 
 
 def main():
